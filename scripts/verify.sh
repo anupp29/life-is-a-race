@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
 echo "=== Python syntax check (iot/*.py) ==="
 python3 -m py_compile iot/*.py
 echo "OK: Python syntax check passed"
@@ -34,7 +37,14 @@ fi
 echo "=== Smoke tests (os/os_1.sh) ==="
 printf '10\n' | bash os/os_1.sh | grep -qi "equal to 10"
 printf '9\n'  | bash os/os_1.sh | grep -qi "lesser than 10"
+printf '0\n'  | bash os/os_1.sh | grep -qi "lesser than 10"
 printf '15\n' | bash os/os_1.sh | grep -qi "greater than 10"
-echo "OK: Shell smoke tests passed"
+echo "OK: os_1.sh smoke tests passed"
+
+echo "=== Smoke tests (os/os_2.sh) ==="
+printf '5\n'  | bash os/os_2.sh | grep -qi "Factorial of 5 --> 120"
+printf '0\n'  | bash os/os_2.sh | grep -qi "Factorial of 0 --> 1"
+printf -- '-2\n' | bash os/os_2.sh | grep -qi "Enter non -ve integer"
+echo "OK: os_2.sh smoke tests passed"
 
 echo "OK: all checks passed"
