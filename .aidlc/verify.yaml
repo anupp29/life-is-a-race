@@ -1,0 +1,3 @@
+abca_testing:
+  unit_tests:
+    - bash scripts/verify.sh
