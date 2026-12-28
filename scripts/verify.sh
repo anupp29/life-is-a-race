@@ -4,6 +4,19 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+assert_output() {
+    local script="$1"
+    local input="$2"
+    local expected="$3"
+    local output
+    output="$(printf '%s\n' "$input" | bash "$script")"
+    if ! grep -qi -- "$expected" <<<"$output"; then
+        echo "FAIL: $script with input '$input' did not match '$expected'" >&2
+        echo "  Got: $output" >&2
+        exit 1
+    fi
+}
+
 echo "=== Python syntax check (iot/*.py) ==="
 python3 -m py_compile iot/*.py
 echo "OK: Python syntax check passed"
@@ -35,16 +48,16 @@ else
 fi
 
 echo "=== Smoke tests (os/os_1.sh) ==="
-printf '10\n' | bash os/os_1.sh | grep -qi "equal to 10"
-printf '9\n'  | bash os/os_1.sh | grep -qi "lesser than 10"
-printf '0\n'  | bash os/os_1.sh | grep -qi "lesser than 10"
-printf '15\n' | bash os/os_1.sh | grep -qi "greater than 10"
+assert_output os/os_1.sh "10" "equal to 10"
+assert_output os/os_1.sh "9"  "lesser than 10"
+assert_output os/os_1.sh "0"  "lesser than 10"
+assert_output os/os_1.sh "15" "greater than 10"
 echo "OK: os_1.sh smoke tests passed"
 
 echo "=== Smoke tests (os/os_2.sh) ==="
-printf '5\n'  | bash os/os_2.sh | grep -qi "Factorial of 5 --> 120"
-printf '0\n'  | bash os/os_2.sh | grep -qi "Factorial of 0 --> 1"
-printf -- '-2\n' | bash os/os_2.sh | grep -qi "Enter non -ve integer"
+assert_output os/os_2.sh "5"  "Factorial of 5 --> 120"
+assert_output os/os_2.sh "0"  "Factorial of 0 --> 1"
+assert_output os/os_2.sh "-2" "Enter non -ve integer"
 echo "OK: os_2.sh smoke tests passed"
 
 echo "OK: all checks passed"
